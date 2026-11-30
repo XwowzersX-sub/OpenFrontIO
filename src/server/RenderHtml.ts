@@ -33,6 +33,8 @@ export interface RenderHtmlOptions {
    * the page can be produced without a valid cluster entry for this host.
    */
   perServer?: boolean;
+  /** The canonical OpenFront site whose server list this static client should use. */
+  siteHost?: string;
 }
 
 export async function renderHtmlContent(
@@ -78,6 +80,7 @@ export async function renderHtmlContent(
     : {};
   return ejs.render(htmlContent, {
     ...perServerLocals,
+    ...(opts.siteHost ? { siteHost: JSON.stringify(opts.siteHost) } : {}),
     gitCommit: JSON.stringify(ServerEnv.gitCommit()),
     assetManifest: JSON.stringify(assetManifest),
     cdnBase: JSON.stringify(cdnBase),
