@@ -249,6 +249,22 @@ describe("ServerEnv.publicHost", () => {
   });
 });
 
+describe("ServerEnv.clientOnly", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  test("is enabled only by the literal true value", () => {
+    vi.stubEnv("CLIENT_ONLY", "true");
+    expect(ServerEnv.clientOnly()).toBe(true);
+
+    vi.stubEnv("CLIENT_ONLY", "1");
+    expect(ServerEnv.clientOnly()).toBe(false);
+    vi.stubEnv("CLIENT_ONLY", "");
+    expect(ServerEnv.clientOnly()).toBe(false);
+  });
+});
+
 describe("ServerEnv.siteHost", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
