@@ -137,8 +137,9 @@ export async function renderHtmlContent(
 export async function getAppShellContent(htmlPath: string): Promise<string> {
   let cachedContent = appShellContentCache.get(htmlPath);
   if (!cachedContent) {
+    const siteHost = ServerEnv.siteHost();
     const renderOptions = ServerEnv.clientOnly()
-      ? { perServer: false, siteHost: ServerEnv.siteHost() }
+      ? { perServer: false, ...(siteHost ? { siteHost } : {}) }
       : {};
     cachedContent = renderHtmlContent(htmlPath, renderOptions).catch((error: unknown) => {
       appShellContentCache.delete(htmlPath);
