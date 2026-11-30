@@ -1,0 +1,36 @@
+# Build only the browser client. The final image contains Nginx and static
+# files; it does not start the OpenFront game server or worker processes.
+FROM node:24-slim AS build
+
+WORKDIR /app
+RUN npm install --global --ignore-scripts npm@12.1.0
+
+ENV HUSKY=0
+COPY . .
+RUN npm ci --ignore-scripts
+
+ARG GIT_COMMIT
+ARG TURNSTILE_SITE_KEY
+ARG CLIENT_SITE_HOST=openfront.io
+
+ENV GAME_ENV=prod
+ENV DOMAIN=openfront.io
+ENV GIT_COMMIT=${GIT_COMMIT}
+ENV TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY}
+ENV CLIENT_SITE_HOST=${CLIENT_SITE_HOST}
+
+RUN set -eu; \
+    test -n "$GIT_COMMIT" || (echo "GIT_COMMIT is required" >&2; exit 1); \
+    test -n "$TURNSTILE_SITE_KEY" || (echo "TURNSTILE_SITE_KEY is required" >&2; exit 1)
+
+RUN npm run build-prod
+RUN npx tsx scripts/renderClientOnly.ts
+
+FROM nginx:1.27-alpine
+
+ENV PORT=10000
+COPY client-nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=build /app/static/ /usr/share/nginx/html/
+
+EXPOSE 10000
+CMD ["nginx", "-g", "daemon off;"]
