@@ -268,6 +268,33 @@ function bootstrapConfig(html: string): Record<string, unknown> {
   return vm.runInNewContext(`(${match[1]})`) as Record<string, unknown>;
 }
 
+describe("RenderHtml client-only deployment", () => {
+  beforeEach(() => {
+    stubIdentity();
+    vi.stubEnv("TURNSTILE_SITE_KEY", "test-key");
+    vi.stubEnv("DOMAIN", "openfront.io");
+    vi.stubEnv("SITE_HOST", "openfront.io");
+    vi.stubEnv("CLIENT_ONLY", "true");
+    vi.stubEnv("GIT_COMMIT", "abc");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    clearAppShellContentCache();
+  });
+
+  it("omits this Render server identity but keeps the official site identity", async () => {
+    const config = bootstrapConfig(await getAppShellContent(REAL_TEMPLATE));
+
+    expect(config.siteHost).toBe("openfront.io");
+    expect(config.jwtAudience).toBe("openfront.io");
+    expect(config).not.toHaveProperty("cluster");
+    expect(config).not.toHaveProperty("instanceLetter");
+    expect(config).not.toHaveProperty("instanceId");
+    expect(config).not.toHaveProperty("serverHost");
+  });
+});
+
 describe("RenderHtml environment-only render", () => {
   beforeEach(() => {
     stubIdentity();

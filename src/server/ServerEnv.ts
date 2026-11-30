@@ -277,6 +277,12 @@ export class ServerEnv {
     const v = process.env.SITE_HOST;
     return v && v.length > 0 ? v : undefined;
   }
+  // Serve the browser shell as a client-only site: do not inject this Render
+  // instance as the page's game server. The browser discovers official game
+  // servers from the API server list instead.
+  static clientOnly(): boolean {
+    return process.env.CLIENT_ONLY === "true";
+  }
   // Whether the master joins its site's shared public-lobby roster
   // (LobbyCoordinatorClient.ts, infra docs/lobby-coordinator.md). "api"
   // connects to the API's coordinator and lets it schedule this site's public
