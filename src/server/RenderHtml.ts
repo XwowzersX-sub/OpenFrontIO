@@ -33,6 +33,12 @@ export interface RenderHtmlOptions {
    * the page can be produced without a valid cluster entry for this host.
    */
   perServer?: boolean;
+  /**
+   * Optional page-site identity for a client-only shell. Unlike serverHost,
+   * this does not identify a game server; it tells the browser which site's
+   * official server list to request from the API.
+   */
+  siteHost?: string;
 }
 
 export async function renderHtmlContent(
@@ -78,6 +84,7 @@ export async function renderHtmlContent(
     : {};
   return ejs.render(htmlContent, {
     ...perServerLocals,
+    ...(opts.siteHost ? { siteHost: JSON.stringify(opts.siteHost) } : {}),
     gitCommit: JSON.stringify(ServerEnv.gitCommit()),
     assetManifest: JSON.stringify(assetManifest),
     cdnBase: JSON.stringify(cdnBase),
@@ -130,7 +137,10 @@ export async function renderHtmlContent(
 export async function getAppShellContent(htmlPath: string): Promise<string> {
   let cachedContent = appShellContentCache.get(htmlPath);
   if (!cachedContent) {
-    cachedContent = renderHtmlContent(htmlPath).catch((error: unknown) => {
+    const renderOptions = ServerEnv.clientOnly()
+      ? { perServer: false, siteHost: ServerEnv.siteHost() }
+      : {};
+    cachedContent = renderHtmlContent(htmlPath, renderOptions).catch((error: unknown) => {
       appShellContentCache.delete(htmlPath);
       throw error;
     });
