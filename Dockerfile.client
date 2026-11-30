@@ -11,7 +11,7 @@ COPY . .
 
 RUN npm ci --ignore-scripts
 
-ARG GIT_COMMIT=unknown
+ARG GIT_COMMIT
 ARG TURNSTILE_SITE_KEY
 ARG CLIENT_SITE_HOST=openfront.io
 
@@ -21,7 +21,8 @@ ENV GIT_COMMIT=${GIT_COMMIT}
 ENV TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY}
 ENV CLIENT_SITE_HOST=${CLIENT_SITE_HOST}
 
-RUN test -n "$TURNSTILE_SITE_KEY" || (echo "TURNSTILE_SITE_KEY build argument is required" >&2 && exit 1)
+RUN test -n "$GIT_COMMIT" || (echo "GIT_COMMIT build argument is required; use the compatible official OpenFront commit SHA" >&2 && exit 1) \
+    && test -n "$TURNSTILE_SITE_KEY" || (echo "TURNSTILE_SITE_KEY build argument is required" >&2 && exit 1)
 RUN npm run build-prod
 RUN npx tsx scripts/renderClientOnly.ts
 
