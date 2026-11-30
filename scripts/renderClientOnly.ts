@@ -5,7 +5,7 @@ import { renderHtmlContent } from "../src/server/RenderHtml";
 const htmlPath = resolve("static/index.html");
 const siteHost = process.env.CLIENT_SITE_HOST || "openfront.io";
 
-if (!process.env.GIT_COMMIT) {
+if (!process.env.GIT_COMMIT || process.env.GIT_COMMIT === "unknown") {
   throw new Error("GIT_COMMIT must be set when rendering the client-only shell");
 }
 if (!process.env.TURNSTILE_SITE_KEY) {
